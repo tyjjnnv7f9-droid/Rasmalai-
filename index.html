@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valentine's Day Surprise</title>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive, sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+      height: 100%;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    .screen {
+      min-height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      background: linear-gradient(135deg, #ffc3e1 0%, #ffe6f0 50%, #fff5f9 100%);
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .screen.hidden {
+      display: none;
+    }
+
+    /* Floating hearts animation */
+    .hearts-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 24px;
+      animation: float-up 8s infinite ease-in-out;
+      opacity: 0;
+    }
+
+    @keyframes float-up {
+      0% {
+        opacity: 0;
+        transform: translateY(100%) rotate(0deg);
+      }
+      10% {
+        opacity: 0.8;
+      }
+      90% {
+        opacity: 0.8;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-100%) rotate(360deg);
+      }
+    }
+
+    /* Lock screen styles */
+    .lock-container {
+      background: white;
+      padding: 40px 30px;
+      border-radius: 24px;
+      box-shadow: 0 10px 40px rgba(255, 105, 180, 0.3);
+      text-align: center;
+      max-width: 350px;
+      width: 100%;
+      z-index: 10;
+    }
+
+    .lock-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.1);
+      }
+    }
+
+    .lock-title {
+      font-size: 24px;
+      color: #ff69b4;
+      margin-bottom: 30px;
+      font-weight: bold;
+    }
+
+    .password-input {
+      width: 100%;
+      padding: 16px;
+      font-size: 18px;
+      border: 3px solid #ffb6d9;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+      font-family: inherit;
+      transition: border-color 0.3s ease;
+    }
+
+    .password-input:focus {
+      outline: none;
+      border-color: #ff69b4;
+    }
+
+    .hint-text {
+      font-size: 14px;
+      color: #ff69b4;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+
+    .error-message {
+      color: #ff1493;
+      font-size: 16px;
+      margin-top: 12px;
+      font-weight: bold;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .error-message.show {
+      opacity: 1;
+    }
+
+    /* Music button */
+    .music-button {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #ff69b4, #ff1493);
+      border: none;
+      border-radius: 50%;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 105, 180, 0.4);
+      z-index: 1000;
+      animation: float 3s infinite ease-in-out;
+      transition: transform 0.2s ease;
+    }
+
+    .music-button:hover {
+      transform: scale(1.1);
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    /* Text styles */
+    .animated-text {
+      font-size: 28px;
+      color: #ff1493;
+      text-align: center;
+      margin: 16px 0;
+      opacity: 0;
+      transform: translateY(20px);
+      z-index: 10;
+    }
+
+    .animated-text.show {
+      animation: fadeInUp 0.8s forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Button styles */
+    .cute-button {
+      background: linear-gradient(135deg, #ff69b4, #ff1493);
+      color: white;
+      border: none;
+      padding: 18px 36px;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      margin-top: 30px;
+      box-shadow: 0 6px 20px rgba(255, 105, 180, 0.4);
+      transition: all 0.3s ease;
+      z-index: 10;
+      font-family: inherit;
+    }
+
+    .cute-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(255, 105, 180, 0.5);
+    }
+
+    .cute-button:active {
+      transform: translateY(-1px);
+    }
+
+    /* Warning screen */
+    .warning-box {
+      background: white;
+      padding: 40px 30px;
+      border-radius: 24px;
+      box-shadow: 0 10px 40px rgba(255, 105, 180, 0.3);
+      text-align: center;
+      max-width: 400px;
+      z-index: 10;
+    }
+
+    .warning-title {
+      font-size: 32px;
+      color: #ff4500;
+      margin-bottom: 24px;
+      font-weight: bold;
+    }
+
+    .warning-text {
+      font-size: 18px;
+      color: #ff69b4;
+      line-height: 1.6;
+      margin: 16px 0;
+    }
+
+    .bouncing-hearts {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .bouncing-heart {
+      font-size: 28px;
+      animation: bounce 1s infinite;
+    }
+
+    .bouncing-heart:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .bouncing-heart:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-15px);
+      }
+    }
+
+    /* Question screen */
+    .question-container {
+      background: white;
+      padding: 40px 30px;
+      border-radius: 24px;
+      box-shadow: 0 10px 40px rgba(255, 105, 180, 0.3);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+      z-index: 10;
+    }
+
+    .question-title {
+      font-size: 28px;
+      color: #ff1493;
+      margin-bottom: 30px;
+      font-weight: bold;
+    }
+
+    .answer-button {
+      width: 100%;
+      background: white;
+      color: #ff69b4;
+      border: 3px solid #ffb6d9;
+      padding: 18px;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 16px;
+      cursor: pointer;
+      margin: 12px 0;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .answer-button:hover {
+      background: #fff5f9;
+      border-color: #ff69b4;
+      transform: translateX(5px);
+    }
+
+    .wrong-answer {
+      color: #ff1493;
+      font-size: 18px;
+      margin-top: 16px;
+      font-weight: bold;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .wrong-answer.show {
+      opacity: 1;
+    }
+
+    /* Countdown screen */
+    .countdown-container {
+      text-align: center;
+      z-index: 10;
+    }
+
+    .countdown-number {
+      font-size: 72px;
+      color: #ff1493;
+      font-weight: bold;
+      margin: 30px 0;
+      text-shadow: 0 4px 10px rgba(255, 105, 180, 0.3);
+    }
+
+    .countdown-text {
+      font-size: 24px;
+      color: #ff69b4;
+      margin: 16px 0;
+    }
+
+    /* Photo gallery */
+    .photo-gallery-container {
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .gallery-title {
+      font-size: 32px;
+      color: #ff1493;
+      font-weight: bold;
+      margin-bottom: 30px;
+      text-shadow: 0 2px 10px rgba(255, 105, 180, 0.3);
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .photo-card {
+      aspect-ratio: 1;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(255, 105, 180, 0.3);
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      animation: photoFadeIn 0.6s ease forwards;
+      opacity: 0;
+    }
+
+    .photo-card:nth-child(1) { animation-delay: 0.1s; }
+    .photo-card:nth-child(2) { animation-delay: 0.2s; }
+    .photo-card:nth-child(3) { animation-delay: 0.3s; }
+    .photo-card:nth-child(4) { animation-delay: 0.4s; }
+
+    @keyframes photoFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .photo-card:hover {
+      transform: scale(1.05);
+    }
+
+    .photo-placeholder {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ffb6d9, #ffd6e8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .photo-icon {
+      font-size: 48px;
+      opacity: 0.7;
+    }
+
+    .photo-text {
+      font-size: 14px;
+      color: #ff1493;
+      font-weight: bold;
+      padding: 0 12px;
+      text-align: center;
+    }
+
+    .photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Valentine question */
+    .valentine-container {
+      text-align: center;
+      z-index: 10;
+    }
+
+    .valentine-title {
+      font-size: 36px;
+      color: #ff1493;
+      margin-bottom: 20px;
+      font-weight: bold;
+      animation: glow 2s infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% {
+        text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+      }
+      50% {
+        text-shadow: 0 0 20px rgba(255, 105, 180, 0.8);
+      }
+    }
+
+    .yes-button {
+      background: linear-gradient(135deg, #ff69b4, #ff1493);
+      color: white;
+      border: none;
+      padding: 24px 60px;
+      font-size: 28px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      margin: 20px;
+      box-shadow: 0 8px 30px rgba(255, 105, 180, 0.5);
+      animation: pulse-button 1.5s infinite;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    @keyframes pulse-button {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+
+    .yes-button:hover {
+      transform: scale(1.1);
+    }
+
+    .no-button {
+      background: #e0e0e0;
+      color: #666;
+      border: none;
+      padding: 16px 40px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      margin: 20px;
+      transition: all 0.2s ease;
+      position: relative;
+      font-family: inherit;
+    }
+
+    .punishment-message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 24px 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(255, 105, 180, 0.4);
+      font-size: 20px;
+      color: #ff1493;
+      font-weight: bold;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .punishment-message.show {
+      opacity: 1;
+    }
+
+    /* Celebration */
+    .celebration-container {
+      text-align: center;
+      z-index: 10;
+    }
+
+    .celebration-text {
+      font-size: 48px;
+      color: #ff1493;
+      margin: 20px 0;
+      font-weight: bold;
+      animation: celebration-bounce 0.6s ease;
+    }
+
+    @keyframes celebration-bounce {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.2);
+      }
+    }
+
+    .final-message {
+      font-size: 24px;
+      color: #ff69b4;
+      margin: 16px 0;
+      line-height: 1.6;
+    }
+
+    .hidden-message {
+      margin-top: 40px;
+      padding: 24px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(255, 105, 180, 0.3);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.5s ease;
+    }
+
+    .hidden-message.reveal {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .hidden-text {
+      font-size: 28px;
+      color: #ff1493;
+      font-weight: bold;
+    }
+
+    .reveal-hint {
+      font-size: 14px;
+      color: #ff69b4;
+      margin-top: 20px;
+      font-style: italic;
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: #ff69b4;
+      position: fixed;
+      top: -10px;
+      z-index: 999;
+      animation: confetti-fall 3s linear;
+    }
+
+    @keyframes confetti-fall {
+      to {
+        transform: translateY(100%) rotate(360deg);
+      }
+    }
+
+    /* Decorative line divider */
+    .heart-line {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 30px 0;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .heart-line::before,
+    .heart-line::after {
+      content: '';
+      flex: 1;
+      border-bottom: 2px solid #ffb6d9;
+    }
+
+    .heart-line::before {
+      margin-right: 12px;
+    }
+
+    .heart-line::after {
+      margin-left: 12px;
+    }
+
+    .heart-line-icon {
+      font-size: 20px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body><!-- Floating hearts background -->
+  <div class="hearts-bg" id="heartsBg"></div><!-- Music button --> <button class="music-button" id="musicBtn" style="display: none;"></button> <!-- Lock Screen -->
+  <div class="screen active" id="lockScreen">
+   <div class="lock-container">
+    <div class="lock-icon">
+     🔐
+    </div>
+    <div class="lock-title">
+     Only <span id="lockNickname">Rasmalai</span> can unlock this 💌
+    </div><input type="text" class="password-input" id="passwordInput" placeholder="Enter password">
+    <div class="hint-text">
+     Hint: when we started dating 💖
+    </div><button class="cute-button" id="unlockBtn">Unlock 💕</button>
+    <div class="error-message" id="errorMsg">
+     Nice try 😌 This love is protected.
+    </div>
+   </div>
+  </div><!-- Landing Screen -->
+  <div class="screen hidden" id="landingScreen">
+   <div class="animated-text" id="line1">
+    Hey <span id="nickname1">Rasmalai</span> 💕
+   </div>
+   <div class="heart-line">
+    <span class="heart-line-icon">💖</span>
+   </div>
+   <div class="animated-text" id="line2">
+    Yes you… the sweetest dessert in my life 🍰
+   </div>
+   <div class="heart-line">
+    <span class="heart-line-icon">💖</span>
+   </div>
+   <div class="animated-text" id="line3">
+    I made something just for you 👀💖
+   </div><button class="cute-button" id="continueBtn1" style="opacity: 0;">Continue, <span id="nickname2">Rasmalai</span> </button>
+  </div><!-- Warning Screen -->
+  <div class="screen hidden" id="warningScreen">
+   <div class="warning-box">
+    <div class="warning-title">
+     Warning ⚠️
+    </div>
+    <div class="warning-text">
+     This website contains excessive love, bad flirting, and unlimited <span id="nickname3">Rasmalai</span> cravings 😌
+    </div>
+    <div class="warning-text">
+     Side effects may include smiling nonstop and missing me.
+    </div>
+    <div class="bouncing-hearts"><span class="bouncing-heart">💕</span> <span class="bouncing-heart">💖</span> <span class="bouncing-heart">💕</span>
+    </div><button class="cute-button" id="continueBtn2">I'm still here 😏</button>
+   </div>
+  </div><!-- Teasing Screen -->
+  <div class="screen hidden" id="teasingScreen">
+   <div class="warning-box">
+    <div class="warning-title">
+     Quick confession 😏
+    </div>
+    <div class="warning-text">
+     You're the reason my thoughts are never innocent anymore 🙈💋
+    </div>
+    <div class="warning-text">
+     Cute? Yes. Dangerous? Also yes.
+    </div>
+    <div class="bouncing-hearts"><span class="bouncing-heart">😏</span> <span class="bouncing-heart">💋</span> <span class="bouncing-heart">😏</span>
+    </div><button class="cute-button" id="continueBtn3">Okay okay… next 😆</button>
+   </div>
+  </div><!-- Question Screen -->
+  <div class="screen hidden" id="questionScreen">
+   <div class="question-container">
+    <div class="question-title">
+     What is my favourite snack? 😋
+    </div><button class="answer-button" data-answer="wrong">Pizza</button> <button class="answer-button" data-answer="wrong">Pasta</button> <button class="answer-button" data-answer="wrong">Waffle</button> <button class="answer-button" data-answer="correct">You🎀</button>
+    <div class="wrong-answer" id="wrongMsg">
+     Wrong 😌 Try again, <span id="nickname4">Rasmalai</span>.
+    </div>
+    <div class="wrong-answer" id="correctMsg" style="color: #ff69b4;">
+     Correct! 😍 Obviously it's you 💕
+    </div>
+   </div>
+  </div><!-- Countdown Screen -->
+  <div class="screen hidden" id="countdownScreen">
+   <div class="countdown-container">
+    <div class="countdown-text">
+     Together for
+    </div>
+    <div class="countdown-number" id="daysCount">
+     0
+    </div>
+    <div class="countdown-text">
+     days 💕
+    </div>
+    <div class="countdown-text">
+     And counting forever…
+    </div><button class="cute-button" id="continueBtn4" style="margin-top: 40px;">Next 💖</button>
+   </div>
+  </div><!-- Photo Gallery Screen -->
+  <div class="screen hidden" id="photoScreen">
+   <div class="photo-gallery-container">
+    <div class="gallery-title">
+     Our Beautiful Moments 📸💕
+    </div>
+    <div class="photo-grid" id="photoGrid">
+     <div class="photo-card">
+      <div class="photo-placeholder">
+       <div class="photo-icon">
+        📷
+       </div>
+       <div class="photo-text">
+        Our first date 💕
+       </div>
+      </div>
+     </div>
+     <div class="photo-card">
+      <div class="photo-placeholder">
+       <div class="photo-icon">
+        📷
+       </div>
+       <div class="photo-text">
+        Sweet memories 🍰
+       </div>
+      </div>
+     </div>
+     <div class="photo-card">
+      <div class="photo-placeholder">
+       <div class="photo-icon">
+        📷
+       </div>
+       <div class="photo-text">
+        Together forever 💖
+       </div>
+      </div>
+     </div>
+     <div class="photo-card">
+      <div class="photo-placeholder">
+       <div class="photo-icon">
+        📷
+       </div>
+       <div class="photo-text">
+        My favorite person 🎀
+       </div>
+      </div>
+     </div>
+    </div><button class="cute-button" id="continueBtn5" style="margin-top: 30px;">Continue to the question 💘</button>
+   </div>
+  </div><!-- Valentine Question Screen -->
+  <div class="screen hidden" id="valentineScreen">
+   <div class="valentine-container">
+    <div class="valentine-title">
+     So <span id="nickname5">Rasmalai</span>…
+    </div>
+    <div class="valentine-title">
+     Will you be my Valentine? 💘
+    </div><button class="yes-button" id="yesBtn">YES 💖</button> <button class="no-button" id="noBtn">NO 😶</button>
+   </div>
+  </div><!-- Punishment message -->
+  <div class="punishment-message" id="punishmentMsg">
+   Nice try 😌
+  </div><!-- Celebration Screen -->
+  <div class="screen hidden" id="celebrationScreen">
+   <div class="celebration-container">
+    <div class="celebration-text">
+     YAYYY 😍💞
+    </div>
+    <div class="final-message">
+     Officially mine this Valentine's 💖
+    </div>
+    <div class="final-message">
+     Happy Valentine's Day, my <span id="nickname6">Rasmalai</span> 🍰💕
+    </div>
+    <div class="hidden-message reveal" id="hiddenMessage">
+     <div class="hidden-text" id="secretMsg">
+      I love you my baby🎀💕🧿
+     </div>
+    </div>
+   </div>
+  </div>
+  <audio id="bgMusic" loop></audio>
+  </audio>
+  <script>
+    const config = {
+  nickname: "",
+  start_date: "",
+  password: "",
+  final_message: "",
+
+  photo_1_url: "https://i.ibb.co/SD9gqWc8/Snapchat-1577189623-Original.jpg",
+  photo_1_caption: "Our first photo together baby 🎀🧿",
+
+  photo_2_url: "https://i.ibb.co/5g4qjtck/IMG-8375.jpg",
+  photo_2_caption: "Us doing couple goals 😂❤️",
+
+  photo_3_url: "https://i.ibb.co/sJXyJ6DW/IMG-7651.jpg",
+  photo_3_caption: "My favourite photo of us 😼💗",
+
+  photo_4_url: "https://i.ibb.co/60GBdyPm/IMG-0049.jpg",
+  photo_4_caption: "Your favourite photo of us 🥹💕",
+
+  music_url: "https://files.catbox.moe/0pxeee.mp3"
+};
+
+    const defaultConfig = {
+      nickname: "Rasmalai",
+      start_date: "17/05/2025",
+      password: "17/05/2025",
+      final_message: "I love you my baby🎀💕🧿",
+      photo_1_url: "",
+      photo_1_caption: "Our first date 💕",
+      photo_2_url: "",
+      photo_2_caption: "Sweet memories ",
+      photo_3_url: "",
+      photo_3_caption: "Together forever 💖",
+      photo_4_url: "",
+      photo_4_caption: "My favorite person 🎀",
+      music_url: "https://cdn.pixabay.com/audio/2022/03/10/audio_4a2ce90707.mp3"
+    };
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: async (newConfig) => {
+          const nickname = newConfig.nickname || defaultConfig.nickname;
+          const startDate = newConfig.start_date || defaultConfig.start_date;
+          const password = newConfig.password || defaultConfig.password;
+          const finalMessage = newConfig.final_message || defaultConfig.final_message;
+
+          // Update all nickname references
+          document.getElementById('lockNickname').textContent = nickname;
+          document.getElementById('nickname1').textContent = nickname;
+          document.getElementById('nickname2').textContent = nickname;
+          document.getElementById('nickname3').textContent = nickname;
+          document.getElementById('nickname4').textContent = nickname;
+          document.getElementById('nickname5').textContent = nickname;
+          document.getElementById('nickname6').textContent = nickname;
+          
+          // Update secret message
+          document.getElementById('secretMsg').textContent = finalMessage;
+
+          // Update photos
+          updatePhotoGallery(newConfig);
+
+          // Update music source
+          const musicUrl = newConfig.music_url || defaultConfig.music_url;
+          if (musicUrl) {
+            bgMusic.src = musicUrl;
+            if (musicPlaying) {
+              bgMusic.load();
+              bgMusic.play();
+            }
+          }
+
+          // Recalculate days if on countdown screen
+          if (!document.getElementById('countdownScreen').classList.contains('hidden')) {
+            calculateDays(startDate);
+          }
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["nickname", config.nickname || defaultConfig.nickname],
+          ["start_date", config.start_date || defaultConfig.start_date],
+          ["password", config.password || defaultConfig.password],
+          ["photo_1_url", config.photo_1_url || defaultConfig.photo_1_url],
+          ["photo_1_caption", config.photo_1_caption || defaultConfig.photo_1_caption],
+          ["photo_2_url", config.photo_2_url || defaultConfig.photo_2_url],
+          ["photo_2_caption", config.photo_2_caption || defaultConfig.photo_2_caption],
+          ["photo_3_url", config.photo_3_url || defaultConfig.photo_3_url],
+          ["photo_3_caption", config.photo_3_caption || defaultConfig.photo_3_caption],
+          ["photo_4_url", config.photo_4_url || defaultConfig.photo_4_url],
+          ["photo_4_caption", config.photo_4_caption || defaultConfig.photo_4_caption],
+          ["music_url", config.music_url || defaultConfig.music_url],
+          ["final_message", config.final_message || defaultConfig.final_message]
+        ])
+      });
+    }
+
+    // Update photo gallery with config data
+    function updatePhotoGallery(newConfig) {
+      const photoGrid = document.getElementById('photoGrid');
+      photoGrid.innerHTML = '';
+      
+      for (let i = 1; i <= 4; i++) {
+        const photoUrl = newConfig[`photo_${i}_url`] || defaultConfig[`photo_${i}_url`];
+        const photoCaption = newConfig[`photo_${i}_caption`] || defaultConfig[`photo_${i}_caption`];
+        
+        const photoCard = document.createElement('div');
+        photoCard.className = 'photo-card';
+        
+        if (photoUrl && photoUrl.trim() !== '') {
+          const img = document.createElement('img');
+          img.className = 'photo-img';
+          img.src = photoUrl;
+          img.alt = photoCaption;
+          img.loading = 'lazy';
+          img.onerror = function() {
+            console.error('Image failed to load:', this.src);
+            this.style.display = 'none';
+            const placeholder = document.createElement('div');
+            placeholder.className = 'photo-placeholder';
+            placeholder.innerHTML = `
+              <div class="photo-icon">📷</div>
+              <div class="photo-text">${photoCaption}</div>
+            `;
+            photoCard.appendChild(placeholder);
+          };
+          photoCard.appendChild(img);
+        } else {
+          const placeholder = document.createElement('div');
+          placeholder.className = 'photo-placeholder';
+          placeholder.innerHTML = `
+            <div class="photo-icon">📷</div>
+            <div class="photo-text">${photoCaption}</div>
+          `;
+          photoCard.appendChild(placeholder);
+        }
+        
+        photoGrid.appendChild(photoCard);
+      }
+    }
+
+    // Create floating hearts
+    function createFloatingHearts() {
+      const heartsBg = document.getElementById('heartsBg');
+      const hearts = ['💕', '💖', '💗', '💓', '💝'];
+      
+      setInterval(() => {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.animationDuration = (Math.random() * 4 + 6) + 's';
+        heart.style.animationDelay = Math.random() * 2 + 's';
+        heartsBg.appendChild(heart);
+        
+        setTimeout(() => heart.remove(), 10000);
+      }, 800);
+    }
+
+    createFloatingHearts();
+
+    // Initialize photo gallery
+    updatePhotoGallery(config);
+
+    // Music control
+    const musicBtn = document.getElementById('musicBtn');
+const bgMusic = document.getElementById('bgMusic');
+let musicPlaying = false;
+
+// set music source safely
+bgMusic.src = config.music_url || defaultConfig.music_url;
+bgMusic.preload = "auto";
+
+// initial icon
+musicBtn.textContent = "🎵";
+
+    musicBtn.addEventListener('click', () => {
+  if (musicPlaying) {
+    bgMusic.pause();
+    musicBtn.textContent = '🎵';
+  } else {
+    bgMusic.play().catch(()=>{});
+    musicBtn.textContent = '🎶';
+  }
+  musicPlaying = !musicPlaying;
+});
+
+    // Screen navigation
+    function switchScreen(currentId, nextId) {
+      const current = document.getElementById(currentId);
+      const next = document.getElementById(nextId);
+      
+      current.classList.remove('active');
+      setTimeout(() => {
+        current.classList.add('hidden');
+        next.classList.remove('hidden');
+        setTimeout(() => next.classList.add('active'), 50);
+      }, 500);
+    }
+
+    // Lock screen
+    document.getElementById('unlockBtn').addEventListener('click', () => {
+      const input = document.getElementById('passwordInput').value;
+      const correctPassword = config.password || defaultConfig.password;
+      
+      if (input === correctPassword) {
+  switchScreen('lockScreen', 'landingScreen');
+
+  musicBtn.style.display = 'block';
+
+  // 🔊 START MUSIC AFTER USER TAP (iOS SAFE)
+  bgMusic.play().catch(()=>{});
+  musicPlaying = true;
+  musicBtn.textContent = "🎶";
+
+  animateLandingText();
+}
+      } else {
+        const errorMsg = document.getElementById('errorMsg');
+        errorMsg.classList.add('show');
+        setTimeout(() => errorMsg.classList.remove('show'), 2000);
+      }
+    });
+
+    // Landing screen animation
+    function animateLandingText() {
+      setTimeout(() => document.getElementById('line1').classList.add('show'), 300);
+      setTimeout(() => document.getElementById('line2').classList.add('show'), 1000);
+      setTimeout(() => document.getElementById('line3').classList.add('show'), 1700);
+      setTimeout(() => {
+        const btn = document.getElementById('continueBtn1');
+        btn.style.opacity = '1';
+        btn.classList.add('show');
+      }, 2400);
+    }
+
+    document.getElementById('continueBtn1').addEventListener('click', () => {
+      switchScreen('landingScreen', 'warningScreen');
+    });
+
+    document.getElementById('continueBtn2').addEventListener('click', () => {
+      switchScreen('warningScreen', 'teasingScreen');
+    });
+
+    document.getElementById('continueBtn3').addEventListener('click', () => {
+      switchScreen('teasingScreen', 'questionScreen');
+    });
+
+    // Question screen
+    const answerButtons = document.querySelectorAll('.answer-button');
+    answerButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.answer === 'correct') {
+          const correctMsg = document.getElementById('correctMsg');
+          correctMsg.classList.add('show');
+          createConfetti();
+          setTimeout(() => {
+            switchScreen('questionScreen', 'countdownScreen');
+            calculateDays(config.start_date || defaultConfig.start_date);
+          }, 2000);
+        } else {
+          const wrongMsg = document.getElementById('wrongMsg');
+          wrongMsg.classList.add('show');
+          setTimeout(() => wrongMsg.classList.remove('show'), 2000);
+        }
+      });
+    });
+
+    // Calculate days together
+    function calculateDays(startDateStr) {
+      const parts = startDateStr.split('/');
+      const startDate = new Date(parts[2], parts[1] - 1, parts[0]);
+      const today = new Date();
+      const diffTime = Math.abs(today - startDate);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      document.getElementById('daysCount').textContent = diffDays;
+    }
+
+    document.getElementById('continueBtn4').addEventListener('click', () => {
+      switchScreen('countdownScreen', 'photoScreen');
+    });
+
+    document.getElementById('continueBtn5').addEventListener('click', () => {
+      switchScreen('photoScreen', 'valentineScreen');
+    });
+
+    // Valentine question
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const punishmentMsg = document.getElementById('punishmentMsg');
+    const messages = ['Nice try 😌', 'This button is not available.', 'Wrong choice detected 💀'];
+    let messageIndex = 0;
+
+    function moveNoButton() {
+      const maxX = window.innerWidth - noBtn.offsetWidth - 48;
+      const maxY = window.innerHeight - noBtn.offsetHeight - 48;
+      const randomX = Math.random() * maxX;
+      const randomY = Math.random() * maxY;
+      
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = randomX + 'px';
+      noBtn.style.top = randomY + 'px';
+      
+      punishmentMsg.textContent = messages[messageIndex];
+      punishmentMsg.classList.add('show');
+      setTimeout(() => punishmentMsg.classList.remove('show'), 1500);
+      
+      messageIndex = (messageIndex + 1) % messages.length;
+    }
+
+    noBtn.addEventListener('mouseenter', moveNoButton);
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    yesBtn.addEventListener('click', () => {
+      createConfetti();
+      setTimeout(() => {
+        switchScreen('valentineScreen', 'celebrationScreen');
+      }, 1000);
+    });
+
+    // Confetti
+    function createConfetti() {
+      const colors = ['#ff69b4', '#ff1493', '#ffc0cb', '#ff91a4', '#ffb6d9'];
+      for (let i = 0; i < 100; i++) {
+        setTimeout(() => {
+          const confetti = document.createElement('div');
+          confetti.className = 'confetti';
+          confetti.style.left = Math.random() * 100 + '%';
+          confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+          confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+          document.body.appendChild(confetti);
+          setTimeout(() => confetti.remove(), 3000);
+        }, i * 30);
+      }
+    }
+
+    // Hidden message reveal
+    let pressTimer;
+    const celebrationScreen = document.getElementById('celebrationScreen');
+    
+    celebrationScreen.addEventListener('touchstart', (e) => {
+      pressTimer = setTimeout(() => {
+        document.getElementById('hiddenMessage').classList.add('reveal');
+      }, 1000);
+    });
+
+    celebrationScreen.addEventListener('touchend', () => {
+      clearTimeout(pressTimer);
+    });
+
+    celebrationScreen.addEventListener('mousedown', (e) => {
+      pressTimer = setTimeout(() => {
+        document.getElementById('hiddenMessage').classList.add('reveal');
+      }, 1000);
+    });
+
+    celebrationScreen.addEventListener('mouseup', () => {
+      clearTimeout(pressTimer);
+    });
+    
+    celebrationScreen.addEventListener('mouseleave', () => {
+      clearTimeout(pressTimer);
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c5b66e1c10c8171',t:'MTc2OTcxNzczMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
